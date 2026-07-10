@@ -1,0 +1,37 @@
+# ─── Flask & Server ────────────────────────────────────────────────────────────
+flask==3.0.3
+flask-cors==4.0.1
+
+# ─── NumPy (2.x has pre-built wheels for Python 3.13) ─────────────────────────
+numpy>=2.0.0
+
+# ─── LangChain Core ────────────────────────────────────────────────────────────
+langchain>=0.3.13
+langchain-core>=0.3.28
+langchain-community>=0.3.13
+langchain-text-splitters>=0.3.3
+
+# ─── LLM Providers ────────────────────────────────────────────────────────────
+langchain-groq>=0.2.3
+langchain-openai>=0.2.10
+langchain-google-genai>=2.0.7
+
+# ─── LangGraph (Stateful Agent Pipeline) ──────────────────────────────────────
+langgraph>=0.2.55
+
+# ─── RAG & Embeddings ──────────────────────────────────────────────────────────
+faiss-cpu==1.10.0
+sentence-transformers>=3.3.1
+pypdf>=5.1.0
+langchain-huggingface>=0.1.2
+
+# ─── Tools ─────────────────────────────────────────────────────────────────────
+duckduckgo-search>=6.3.7
+yake==0.4.8
+requests>=2.32.3
+
+# ─── Utilities ─────────────────────────────────────────────────────────────────
+python-dotenv==1.0.1
+tiktoken>=0.8.0
+pymongo>=4.10.1
+pydantic>=2.9.2

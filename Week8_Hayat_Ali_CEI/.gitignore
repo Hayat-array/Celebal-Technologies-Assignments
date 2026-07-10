@@ -1,0 +1,44 @@
+# NexusAI – AI Agent Major Project
+# .gitignore
+
+# ── Virtual Environment ────────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+
+# ── Environment Variables (contains API keys!) ─────────────────────────────────
+.env
+
+# ── FAISS Index (auto-generated) ───────────────────────────────────────────────
+faiss_index/
+
+# ── Local SQLite auth database ────────────────────────────────────────────────
+database/auth.db
+
+# ── Uploaded Documents ────────────────────────────────────────────────────────
+uploads/
+
+# ── Logs ──────────────────────────────────────────────────────────────────────
+logs/
+*.log
+
+# ── Python Cache ──────────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# ── IDE ───────────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ── OS Files ──────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── HuggingFace model cache (optional, can be large) ──────────────────────────
+# ~/.cache/huggingface/

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Claudex – Intelligent AI Platform with RAG pipeline, multi-tool support, LangGraph orchestration, and real-time trajectory visualization." />
+  <meta name="theme-color" content="#08090c" />
+  <title>Claudex – Intelligent AI Platform</title>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="/css/style.css" />
+
+  <!-- Marked.js for Markdown rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%230072ff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'><defs><linearGradient id='g' x1='1' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='%2300f2fe'/><stop offset='50%' stop-color='%230072ff'/><stop offset='100%' stop-color='%237f00ff'/></linearGradient></defs><path d='M50 15 L80 32 L80 68 L50 85 L20 68 L20 32 Z' stroke='url(%23g)' stroke-width='5'/><path d='M50 15 L50 35 L80 32 M80 68 L60 55 L50 85 M20 68 L40 55 L20 32 M50 35 L60 55 L40 55 Z' stroke='url(%23g)' stroke-width='4.5'/><circle cx='50' cy='15' r='4.5' fill='%2300f2fe'/><circle cx='80' cy='32' r='4.5' fill='%2300e1ff'/><circle cx='80' cy='68' r='4.5' fill='%2300a2ff'/><circle cx='50' cy='85' r='4.5' fill='%230072ff'/><circle cx='20' cy='68' r='4.5' fill='%234b50ff'/><circle cx='20' cy='32' r='4.5' fill='%237f00ff'/><circle cx='50' cy='35' r='3.5' fill='%2300d2ff'/><circle cx='60' cy='55' r='3.5' fill='%23008cff'/><circle cx='40' cy='55' r='3.5' fill='%236633ff'/></svg>" />
+</head>
+<body>
+
+<!-- Authentication Shell -->
+<section id="auth-screen" class="auth-screen" aria-label="Authentication">
+  <div class="auth-ambient auth-ambient-1"></div>
+  <div class="auth-ambient auth-ambient-2"></div>
+
+  <div class="auth-card glass-panel">
+    <div class="auth-brand">
+      <div class="logo-icon auth-logo-icon" aria-hidden="true">
+        <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M50 15 L80 32 L80 68 L50 85 L20 68 L20 32 Z" stroke="url(#claudex-grad)" stroke-width="5" />
+          <path d="M50 15 L50 35 L80 32 M80 68 L60 55 L50 85 M20 68 L40 55 L20 32 M50 35 L60 55 L40 55 Z" stroke="url(#claudex-grad)" stroke-width="4.5" />
+        </svg>
+      </div>
+      <div>
+        <div class="logo-text">Claudex</div>
+        <div class="auth-copy">Secure access, user settings, and live model routing.</div>
+      </div>
+    </div>
+
+    <div class="auth-tabs" role="tablist" aria-label="Authentication tabs">
+      <button id="auth-tab-login" class="auth-tab is-active" type="button">Login</button>
+      <button id="auth-tab-signup" class="auth-tab" type="button">Signup</button>
+    </div>
+
+    <div class="auth-panel is-active" id="login-pane">
+      <form id="login-form" class="auth-form">
+        <label>
+          <span>Username</span>
+          <input id="login-username" name="username" type="text" autocomplete="username" required />
+        </label>
+        <label>
+          <span>Password</span>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+        </label>
+        <button class="auth-submit" type="submit">Login</button>
+      </form>
+    </div>
+
+    <div class="auth-panel" id="signup-pane">
+      <form id="signup-form" class="auth-form">
+        <label>
+          <span>Username</span>
+          <input id="signup-username" name="username" type="text" autocomplete="username" required />
+        </label>
+        <label>
+          <span>Password</span>
+          <input id="signup-password" name="password" type="password" autocomplete="new-password" required />
+        </label>
+        <button class="auth-submit" type="submit">Create account</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- Global SVG Gradients for Reusable Logo references -->
+<svg style="position: absolute; width: 10px; height: 10px; opacity: 0.01; pointer-events: none; left: -100px; top: -100px; z-index: -9999;" aria-hidden="true">
+  <defs>
+    <linearGradient id="claudex-grad" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#00f2fe" />
+      <stop offset="50%" stop-color="#0072ff" />
+      <stop offset="100%" stop-color="#7f00ff" />
+    </linearGradient>
+  </defs>
+</svg>
+
+<!-- Animated Background -->
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+<div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+<div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+<div class="bg-orb bg-orb-3" aria-hidden="true"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     APP LAYOUT
+     ═══════════════════════════════════════════════════════════════════════════ -->
+<div id="app" class="is-hidden" role="main">
+
+  <!-- ─── SIDEBAR ─────────────────────────────────────────────────────────── -->
+  <aside id="sidebar" aria-label="Agent Control Panel">
+
+    <!-- Logo -->
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="logo-icon" aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M50 15 L80 32 L80 68 L50 85 L20 68 L20 32 Z" stroke="url(#claudex-grad)" stroke-width="5" />
+            <path d="M50 15 L50 35 L80 32 M80 68 L60 55 L50 85 M20 68 L40 55 L20 32 M50 35 L60 55 L40 55 Z" stroke="url(#claudex-grad)" stroke-width="4.5" />
+            <circle cx="50" cy="15" r="4.5" fill="#00f2fe" stroke="none" />
+            <circle cx="80" cy="32" r="4.5" fill="#00e1ff" stroke="none" />
+            <circle cx="80" cy="68" r="4.5" fill="#00a2ff" stroke="none" />
+            <circle cx="50" cy="85" r="4.5" fill="#0072ff" stroke="none" />
+            <circle cx="20" cy="68" r="4.5" fill="#4b50ff" stroke="none" />
+            <circle cx="20" cy="32" r="4.5" fill="#7f00ff" stroke="none" />
+            <circle cx="50" cy="35" r="3.5" fill="#00d2ff" stroke="none" />
+            <circle cx="60" cy="55" r="3.5" fill="#008cff" stroke="none" />
+            <circle cx="40" cy="55" r="3.5" fill="#6633ff" stroke="none" />
+          </svg>
+        </div>
+        <div>
+          <div class="logo-text">Claudex</div>
+          <div class="logo-subtitle">INTELLIGENT AI PLATFORM</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scrollable Body -->
+    <div class="sidebar-body">
+
+      <!-- Session -->
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Session</div>
+        <div class="sidebar-user" id="active-username">Guest</div>
+        <div class="session-badge" id="session-display" aria-label="Current session ID">Loading…</div>
+        <div class="status-indicator" style="margin-top:10px">
+          <div class="status-dot" role="status" aria-label="Agent status"></div>
+          <div class="status-text">Ready</div>
+        </div>
+        <div id="provider-display" style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);margin-top:6px">Connecting…</div>
+      </div>
+
+      <!-- Agent Trajectory -->
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Agent Trajectory</div>
+        <div id="trajectory-list" role="log" aria-label="Agent execution steps" aria-live="polite">
+          <div class="trajectory-empty">Send a message to watch the pipeline run, step by step</div>
+        </div>
+      </div>
+
+      <!-- Metrics -->
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Performance Metrics</div>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-value" id="metric-time">—</div>
+            <div class="metric-label">Response Time</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value" id="metric-success">—</div>
+            <div class="metric-label">Success Rate</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value" id="metric-messages">0</div>
+            <div class="metric-label">Messages</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value" id="metric-route" style="font-size:12px">—</div>
+            <div class="metric-label">Last Route</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RAG Upload -->
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Knowledge Base</div>
+        <div id="knowledge-status" style="font-size:11px;color:var(--text-muted);margin-bottom:8px">⚪ No documents</div>
+
+        <div class="upload-zone" id="upload-zone" role="button" tabindex="0"
+             aria-label="Upload document for AI context"
+             title="Click or drag a PDF/TXT/MD file to upload">
+          <div class="upload-icon">📂</div>
+          <div class="upload-text">Drop PDF / TXT / MD here</div>
+          <div class="upload-hint">or click to browse</div>
+        </div>
+
+        <input type="file" id="upload-input" accept=".pdf,.txt,.md"
+               style="display:none" aria-hidden="true" />
+
+        <div class="upload-progress" id="upload-progress">
+          <div class="upload-progress-bar" id="upload-bar"></div>
+        </div>
+
+        <div id="doc-list" aria-label="Uploaded documents" role="list"></div>
+
+        <button class="btn-clear" id="btn-reset-kb" aria-label="Reset knowledge base">
+          🗑️ Reset Knowledge Base
+        </button>
+      </div>
+
+      <!-- Clear Session -->
+      <div class="sidebar-section" style="padding-top:8px">
+        <button class="btn-clear" id="btn-clear-session" aria-label="Clear conversation history">
+          💬 Clear Conversation
+        </button>
+      </div>
+
+      <!-- Account Controls -->
+      <div class="sidebar-section sidebar-footer">
+        <button class="btn-clear sidebar-action" id="btn-open-settings" type="button" aria-label="Open settings">
+          ⚙ Settings
+        </button>
+        <button class="btn-clear sidebar-action" id="btn-logout" type="button" aria-label="Log out">
+          ⇢ Logout
+        </button>
+      </div>
+
+    </div>
+
+  </aside>
+
+  <!-- ─── MAIN CONTENT ─────────────────────────────────────────────────────── -->
+  <section id="main" aria-label="Chat Interface">
+
+    <!-- Header -->
+    <header id="header">
+      <button class="btn-toggle-sidebar" id="btn-toggle-sidebar"
+              aria-label="Toggle sidebar" aria-expanded="true">☰</button>
+
+      <div class="header-brand">
+        <div class="logo-icon header-logo-icon" aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M50 15 L80 32 L80 68 L50 85 L20 68 L20 32 Z" stroke="url(#claudex-grad)" stroke-width="5" />
+            <path d="M50 15 L50 35 L80 32 M80 68 L60 55 L50 85 M20 68 L40 55 L20 32 M50 35 L60 55 L40 55 Z" stroke="url(#claudex-grad)" stroke-width="4.5" />
+            <circle cx="50" cy="15" r="4.5" fill="#00f2fe" stroke="none" />
+            <circle cx="80" cy="32" r="4.5" fill="#00e1ff" stroke="none" />
+            <circle cx="80" cy="68" r="4.5" fill="#00a2ff" stroke="none" />
+            <circle cx="50" cy="85" r="4.5" fill="#0072ff" stroke="none" />
+            <circle cx="20" cy="68" r="4.5" fill="#4b50ff" stroke="none" />
+            <circle cx="20" cy="32" r="4.5" fill="#7f00ff" stroke="none" />
+            <circle cx="50" cy="35" r="3.5" fill="#00d2ff" stroke="none" />
+            <circle cx="60" cy="55" r="3.5" fill="#008cff" stroke="none" />
+            <circle cx="40" cy="55" r="3.5" fill="#6633ff" stroke="none" />
+          </svg>
+        </div>
+        <div>
+          <div class="header-title">Claudex Console</div>
+          <div class="header-subtitle">LangGraph orchestration · RAG pipeline</div>
+        </div>
+      </div>
+
+      <div class="header-spacer"></div>
+
+      <!-- Active Route Badge -->
+      <div class="route-badge" id="route-badge" role="status"
+           aria-label="Current agent route" aria-live="polite"></div>
+
+      <!-- Theme Switcher -->
+      <button class="btn-theme-toggle" id="btn-theme-toggle" aria-label="Toggle light and dark theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon-dark" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon-light" aria-hidden="true">
+          <circle cx="12" cy="12" r="5" />
+          <line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" />
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+          <line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" />
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+        </svg>
+      </button>
+
+      <!-- Tool Indicators -->
+      <div class="tool-indicators" aria-label="Available tools">
+        <div class="tool-indicator-item" title="Calculator">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="2" />
+            <line x1="8" y1="6" x2="16" y2="6" />
+            <line x1="16" y1="14" x2="16" y2="14" /><line x1="8" y1="10" x2="16" y2="10" />
+            <circle cx="8" cy="14" r="1" fill="currentColor" /><circle cx="12" cy="14" r="1" fill="currentColor" />
+            <circle cx="8" cy="18" r="1" fill="currentColor" /><circle cx="12" cy="18" r="1" fill="currentColor" />
+            <circle cx="16" cy="18" r="1" fill="currentColor" />
+          </svg>
+        </div>
+        <div class="tool-indicator-item" title="Weather">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 1-9.9Z" />
+          </svg>
+        </div>
+        <div class="tool-indicator-item" title="Web Search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+        </div>
+        <div class="tool-indicator-item" title="Keywords">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.778-7.778zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3" />
+          </svg>
+        </div>
+        <div class="tool-indicator-item" title="Documents">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+            <polyline points="10 9 9 9 8 9" />
+          </svg>
+        </div>
+      </div>
+    </header>
+
+    <!-- Chat Messages -->
+    <div id="chat-messages" role="log" aria-label="Conversation" aria-live="polite">
+
+      <!-- Welcome Screen (hidden after first message) -->
+      <div id="welcome-screen" role="region" aria-label="Welcome screen">
+        <div class="welcome-icon" aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M50 15 L80 32 L80 68 L50 85 L20 68 L20 32 Z" stroke="url(#claudex-grad)" stroke-width="5" />
+            <path d="M50 15 L50 35 L80 32 M80 68 L60 55 L50 85 M20 68 L40 55 L20 32 M50 35 L60 55 L40 55 Z" stroke="url(#claudex-grad)" stroke-width="4.5" />
+            <circle cx="50" cy="15" r="4.5" fill="#00f2fe" stroke="none" />
+            <circle cx="80" cy="32" r="4.5" fill="#00e1ff" stroke="none" />
+            <circle cx="80" cy="68" r="4.5" fill="#00a2ff" stroke="none" />
+            <circle cx="50" cy="85" r="4.5" fill="#0072ff" stroke="none" />
+            <circle cx="20" cy="68" r="4.5" fill="#4b50ff" stroke="none" />
+            <circle cx="20" cy="32" r="4.5" fill="#7f00ff" stroke="none" />
+            <circle cx="50" cy="35" r="3.5" fill="#00d2ff" stroke="none" />
+            <circle cx="60" cy="55" r="3.5" fill="#008cff" stroke="none" />
+            <circle cx="40" cy="55" r="3.5" fill="#6633ff" stroke="none" />
+          </svg>
+        </div>
+        <h1 class="welcome-title">Claudex</h1>
+        <p class="welcome-subtitle">
+          One agent, five tools, a live view into how it thinks.<br>
+          Ask a question — Claudex routes it to the right tool automatically.
+        </p>
+
+        <!-- Capability Cards -->
+        <div class="capability-grid" role="list">
+          <div class="cap-card" role="listitem" tabindex="0"
+               data-query="What is sqrt(144) + 2^10 - 50?"
+               aria-label="Try calculator: What is sqrt(144) + 2^10 - 50?">
+            <div class="cap-icon">🧮</div>
+            <div class="cap-title">Calculator</div>
+            <div class="cap-desc">Math expressions &amp; equations</div>
+          </div>
+
+          <div class="cap-card" role="listitem" tabindex="0"
+               data-query="What is the weather in Mumbai today?"
+               aria-label="Try weather: What is the weather in Mumbai today?">
+            <div class="cap-icon">🌤️</div>
+            <div class="cap-title">Weather</div>
+            <div class="cap-desc">Real-time weather worldwide</div>
+          </div>
+
+          <div class="cap-card" role="listitem" tabindex="0"
+               data-query="Search for the latest trends in AI and machine learning 2025"
+               aria-label="Try web search">
+            <div class="cap-icon">🔍</div>
+            <div class="cap-title">Web Search</div>
+            <div class="cap-desc">Search the live internet</div>
+          </div>
+
+          <div class="cap-card" role="listitem" tabindex="0"
+               data-query="Extract keywords from: Artificial intelligence is transforming healthcare, finance, and education through automation and intelligent decision making systems."
+               aria-label="Try keyword extraction">
+            <div class="cap-icon">🔑</div>
+            <div class="cap-title">Keywords</div>
+            <div class="cap-desc">Extract key topics from text</div>
+          </div>
+
+          <div class="cap-card" role="listitem" tabindex="0"
+               data-query="What does the uploaded document say about agent pipelines?"
+               aria-label="Try document Q&A">
+            <div class="cap-icon">📄</div>
+            <div class="cap-title">Documents</div>
+            <div class="cap-desc">Q&amp;A from uploaded PDFs</div>
+          </div>
+
+          <div class="cap-card" role="listitem" tabindex="0"
+               data-query="Explain the difference between supervised and unsupervised learning in simple terms."
+               aria-label="Try general AI conversation">
+            <div class="cap-icon">💬</div>
+            <div class="cap-title">General AI</div>
+            <div class="cap-desc">Open-ended conversation</div>
+          </div>
+        </div>
+      </div>
+      <!-- End Welcome Screen -->
+
+    </div>
+    <!-- End Chat Messages -->
+
+    <!-- Input Area -->
+    <div id="input-area">
+      <div class="input-wrapper">
+        <textarea
+          id="message-input"
+          placeholder="Ask me anything — math, weather, search, or upload a document…"
+          rows="1"
+          aria-label="Message input"
+          aria-multiline="true"
+          maxlength="4000"
+        ></textarea>
+        <button id="send-btn" type="button" aria-label="Send message" title="Send (Enter)">
+          ➤
+        </button>
+      </div>
+      <p class="input-hint">
+        Press <kbd>Enter</kbd> to send · <kbd>Shift+Enter</kbd> for newline ·
+        Upload a PDF to enable document Q&amp;A
+      </p>
+    </div>
+    <!-- End Input Area -->
+
+  </section>
+  <!-- End Main Content -->
+
+</div>
+<!-- End App Layout -->
+
+<!-- Settings Modal -->
+<div id="settings-modal" class="settings-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Settings">
+  <div class="settings-modal__backdrop"></div>
+  <div class="settings-modal__panel glass-panel">
+    <div class="settings-modal__header">
+      <div>
+        <div class="settings-title">Settings</div>
+        <div class="settings-subtitle">Theme, provider, model, and response temperature.</div>
+      </div>
+      <button id="btn-close-settings" class="modal-close" type="button" aria-label="Close settings">✕</button>
+    </div>
+
+    <form id="settings-form" class="settings-form">
+      <label>
+        <span>LLM Provider</span>
+        <select id="settings-provider" name="provider">
+          <option value="groq">Groq</option>
+          <option value="openai">OpenAI</option>
+          <option value="gemini">Gemini</option>
+        </select>
+      </label>
+
+      <label>
+        <span>Model</span>
+        <select id="settings-model" name="model"></select>
+      </label>
+
+      <label>
+        <span>Temperature <strong id="settings-temperature-value">0.30</strong></span>
+        <input id="settings-temperature" name="temperature" type="range" min="0" max="2" step="0.05" value="0.30" />
+      </label>
+
+      <label>
+        <span>Theme</span>
+        <select id="settings-theme" name="theme">
+          <option value="dark">Dark</option>
+          <option value="cyberpunk">Cyberpunk</option>
+          <option value="light">Light</option>
+        </select>
+      </label>
+
+      <div class="settings-actions">
+        <button type="button" class="auth-submit secondary" id="btn-cancel-settings">Cancel</button>
+        <button type="submit" class="auth-submit">Save settings</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container" aria-live="assertive" aria-atomic="true"></div>
+
+<!-- Scripts (ES Modules) -->
+<script type="module" src="/js/app.js"></script>
+
+</body>
+</html>
