@@ -83,3 +83,6 @@ python run.py
 ```bash
 python -m pytest tests/
 ```
+```terminal
+python run.py
+```
